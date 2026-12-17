@@ -112,3 +112,23 @@
 
   "¿Queda claro por qué `totalCiudadUnaPasada` conviene frente a `totalCiudadCadena` en memoria?".
    ambas tienen complejidad temporal `O(n)`, pero `totalCiudadUnaPasada` evita crear arreglos intermedios `O(1)` de memoria extra frente a `O(n)`
+
+
+
+   # MiniReto 9
+
+-   Método de resolución (6 fases):
+  1. Entender: entrada `ventas` (arreglo de objetos con `cliente`); salida arreglo de clientes que compraron más de una vez; restricción: responder rápido (`< 1 s` con `100.000` ventas) sin depender del orden.
+  2. Ejemplos y casos borde: arreglo vacío `[]` → `[]`; sin repetidos → `[]`; datos del Día 1 → `C01`, `C02`, `C03`.
+  3. Fuerza bruta y complejidad: `clientesRecurrentes` con bucles anidados e `includes` → tiempo `O(n²)` y espacio `O(n)`.
+  4. Idea de optimización: usar `Set` o `Map` con búsquedas/inserciones en tiempo promedio constante `O(1)` en una sola pasada lineal `O(n)`.
+  5. Implementar y probar: se implementaron `clientesRecurrentesSet` y `comprasPorCliente` y se validó que coinciden ordenados en la muestra del Día 1 y en `5.000` ventas.
+  6. Tiempo vs. memoria: el tiempo baja de `O(n²)` a `O(n)` (`< 1 s` en `100.000` ventas), a cambio de guardar clientes únicos/conteos en `Set` o `Map` (memoria adicional `O(k)`, donde `k` es la cantidad de clientes distintos, acotada en el peor caso por `O(n)`).
+-   Tiempos (`1.000`, `10.000`, `100.000`):
+
+    n	      Original (O(n²))	  Set (O(n))	      Map (O(n))
+
+    1.000	    2.674 ms	        0.154 ms	         0.079 ms
+    10.000	    431.033 ms	        1.992 ms	         0.816 ms
+    100.000	    55.466 s	        15.77 ms	         17.335 ms
+
