@@ -40,3 +40,22 @@
 - totalPorCiudad: recorre `ventas`, normaliza el nombre de ciudad, transforma/suma el valor de venta y agrupa acumulando en un objeto diccionario (`reduce`).
 - unidadesPorProducto: recorre `ventas`, toma el producto, suma cantidades y agrupa acumulando por producto en un objeto (`reduce`).
 - topProductosPorValor: copia `ventas` sin mutar el original, acumula valor por producto, convierte con `Object.entries`, ordena de mayor a menor (`sort`) y recorta los primeros `k` (`slice`).
+
+
+# MiniReto 4: Depuración v0.1
+
+# Error 1: "Bogotá aparecía dos veces"
+- Síntoma: al agrupar o consultar por ciudad, `"Bogotá"` figuraba duplicada.
+- Entrada que lo produce: registros con espacios sobrantes o distinta capitalización (por ejemplo `"Bogotá"` y `"Bogotá "` o `"medellín"` y `"Medellín"`).
+- Hipótesis: las cadenas no se normalizan antes de usarlas como clave o filtro.
+- Prueba realizada: se evaluaron cadenas con espacios al final y mayúsculas/minúsculas mixtas en `totalPorCiudad` y `ventasPorCiudad`.
+- Causa: usar `venta.ciudad` directamente sin `trim()` ni unificación de mayúsculas/minúsculas.
+- Corrección: normalizar con `trim()` y estandarizar el formato de ciudad antes de agrupar o comparar.
+
+# Error 2: "El ticket promedio daba NaN cuando filtraba un día sin ventas"
+- Síntoma: al filtrar una fecha sin registros (ej. `"2026-09-10"`), el ticket promedio devolvía `NaN`.
+- Entrada que lo produce: un arreglo filtrado vacío (`[]`) pasado a `ticketPromedio`.
+- Hipótesis: se divide el total acumulado (`0`) entre la cantidad de registros/ventas válidas (`0`).
+- Prueba realizada: ejecutar `ticketPromedio(ventasDelDia(ventas, "2026-09-10").registros)`.
+- Causa: división por cero (`0 / 0`) al no validar previamente cuando `ventasValidas === 0`.
+- Corrección: retornar `0` cuando el arreglo está vacío o cuando `ventasValidas === 0`.

@@ -157,6 +157,181 @@ function acumuladoresOrdenables(obj) {
   return obj
 }
 
+/*--------------------------------*/
+
+function normalizarTexto(texto) {
+  return String(texto ?? "").trim().toLowerCase()
+}
+
+function normalizarCiudad(ciudad) {
+  const limpia = String(ciudad ?? "").trim()
+  if (!limpia) return ""
+  return limpia.charAt(0).toUpperCase() + limpia.slice(1).toLowerCase()
+}
+
+function valorVenta(venta) {
+  if (!venta) return 0
+  return venta.cantidad * venta.precio
+}
+
+function totalVendido(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  let total = 0
+  for (const venta of ventas) {
+    total += valorVenta(venta)
+  }
+  return total
+}
+
+function unidadesVendidas(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  let unidades = 0
+  for (const venta of ventas) {
+    unidades += venta.cantidad
+  }
+  return unidades
+}
+
+function ventaMayor(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return null
+
+  let mayor = ventas[0]
+  let mayorValor = valorVenta(ventas[0])
+
+  for (const venta of ventas) {
+    const actualValor = valorVenta(venta)
+    if (actualValor > mayorValor) {
+      mayorValor = actualValor
+      mayor = venta
+    }
+  }
+  return mayor
+}
+
+function ticketPromedio(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  let total = 0
+  let ventasValidas = 0
+
+  for (const venta of ventas) {
+    if (venta.cantidad > 0) {
+      total += valorVenta(venta)
+      ventasValidas += 1
+    }
+  }
+
+  if (ventasValidas === 0) return 0
+  return total / ventasValidas
+}
+
+function ventasPorCiudad(ventas, ciudad) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  const ciudadBuscada = normalizarTexto(ciudad)
+  let totalCiudad = 0
+
+  for (const venta of ventas) {
+    if (normalizarTexto(venta.ciudad) === ciudadBuscada) {
+      totalCiudad += valorVenta(venta)
+    }
+  }
+
+  return totalCiudad
+}
+
+function totalVendidoM(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  return ventas
+    .map((venta) => valorVenta(venta))
+    .reduce((acumulado, monto) => acumulado + monto, 0)
+}
+
+function unidadesVendidasM(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  return ventas
+    .map((venta) => venta.cantidad)
+    .reduce((acumulado, cantidad) => acumulado + cantidad, 0)
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  const ciudadBuscada = normalizarTexto(ciudad)
+
+  return ventas
+    .filter((venta) => normalizarTexto(venta.ciudad) === ciudadBuscada)
+    .map((venta) => valorVenta(venta))
+    .reduce((acumulado, monto) => acumulado + monto, 0)
+}
+
+function totalPorCiudad(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return {}
+
+  return ventas.reduce((diccionario, venta) => {
+    const ciudadKey = normalizarCiudad(venta.ciudad)
+    if (!ciudadKey) return diccionario
+
+    diccionario[ciudadKey] = (diccionario[ciudadKey] ?? 0) + valorVenta(venta)
+    return diccionario
+  }, {})
+}
+
+function unidadesPorProducto(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return {}
+
+  return ventas.reduce((diccionario, venta) => {
+    const productoKey = String(venta.producto ?? "").trim()
+    if (!productoKey) return diccionario
+
+    diccionario[productoKey] = (diccionario[productoKey] ?? 0) + venta.cantidad
+    return diccionario
+  }, {})
+}
+
+function topProductosPorValor(ventas, k = 3) {
+  if (!Array.isArray(ventas) || ventas.length === 0 || k <= 0) return []
+
+  const copiaVentas = [...ventas]
+
+  const acumuladoPorProducto = copiaVentas.reduce((diccionario, venta) => {
+    const productoKey = String(venta.producto ?? "").trim()
+    if (!productoKey) return diccionario
+
+    diccionario[productoKey] = (diccionario[productoKey] ?? 0) + valorVenta(venta)
+    return diccionario
+  }, {})
+
+  return Object.entries(acumuladoPorProducto)
+    .sort(([, valorA], [, valorB]) => valorB - valorA)
+    .slice(0, k)
+    .map(([producto, valorTotal]) => ({ producto, valorTotal }))
+}
+
+function ventasDelDia(ventas, fecha) {
+  if (!Array.isArray(ventas)) {
+    return { fecha, registros: [], total: 0, unidades: 0, ticketPromedio: 0 }
+  }
+
+  const fechaBuscada = String(fecha ?? "").trim()
+  const registros = ventas.filter((venta) => String(venta.fecha).trim() === fechaBuscada)
+  const total = totalVendido(registros)
+  const unidades = unidadesVendidas(registros)
+  const promedio = ticketPromedio(registros)
+
+  return {
+    fecha: fechaBuscada,
+    registros,
+    total,
+    unidades,
+    ticketPromedio: promedio
+  }
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -169,5 +344,6 @@ module.exports = {
   ventasPorCiudadM,
   totalPorCiudad,
   unidadesPorProducto,
-  topProductosPorValor
+  topProductosPorValor,
+  ventasDelDia
 }
