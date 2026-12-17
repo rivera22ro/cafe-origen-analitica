@@ -70,3 +70,26 @@
   - `totalVendido`: `O(n)` — hace una pasada lineal por los `n` registros.
   - `ventaMayor`: `O(n)` — recorre los elementos comparando el valor máximo.
   - `totalPorCiudad`: `O(n)` — recorre una vez cada venta y acumula en un diccionario por ciudad.
+
+
+## MiniReto 6
+
+- Traza de 5 ventas: supongamos clientes `["C01", "C02", "C01", "C03", "C02"]`:
+  - `i = 0` (`"C01"`): compara con `j = 1, 2, 3, 4` (4 comparaciones; coincide en `j = 2` → agrega `"C01"`).
+  - `i = 1` (`"C02"`): compara con `j = 2, 3, 4` (3 comparaciones; coincide en `j = 4` → agrega `"C02"`).
+  - `i = 2` (`"C01"`): compara con `j = 3, 4` (2 comparaciones).
+  - `i = 3` (`"C03"`): compara con `j = 4` (1 comparación).
+  - Total de pares `(i, j)` evaluados = `4 + 3 + 2 + 1 = 10`.
+  - Generalización para `n` ventas:** el bucle externo e interno evalúan `n * (n - 1) / 2` pares (`O(n²)`), más las búsquedas de `recurrentes.includes(...)`.
+- Medición de tiempos (`console.time` / `console.timeEnd`):
+  | `n` | Tiempo medido |
+  | :--- | :--- |
+  | `1.000` | (6.757ms) |
+  | `2.000` | (13.881ms) |
+  | `4.000` | (55.155ms) |
+  | `8.000` | (271.847ms) |
+  | `16.000` | (891.407ms) |
+- Al duplicar `n`: el tiempo crece aproximadamente 4 veces (`2² = 4`), comportamiento característico de la complejidad cuadrática `O(n²)`.
+- Estimación para `100.000` y `1.000.000`: tomando como base tu medición en `n = 16.000` (y aplicando el factor `(n_objetivo / 16000)²`): para `100.000` el factor es `(100000 / 16000)² ≈ 39.06x` el tiempo de `16.000`; para `1.000.000` el factor es `(1000000 / 16000)² = 3.906.25x` el tiempo de `16.000`. (Si `100.000` supera los 2 minutos según tu cálculo, no lo ejecutes y deja la estimación).
+- Costo oculto de `recurrentes.includes(...)`: cada vez que encuentra una coincidencia, `includes` recorre desde el inicio el arreglo `recurrentes`, sumando trabajo extra dentro del ciclo anidado (en el peor caso `O(n)` adicional por coincidencia).
+- Conclusión: cuando el historial de ventas es pequeño el reporte responde rápido, pero a medida que el negocio acumula miles o cientos de miles de ventas, revisar cada compra contra todas las demás hace que el trabajo se dispare mucho más rápido que la cantidad de ventas y el reporte se vuelva lento.

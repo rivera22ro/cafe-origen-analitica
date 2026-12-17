@@ -37,3 +37,5 @@ for (const n of tamanios) {
 }
 
 console.table(tablaResultados)
+
+
