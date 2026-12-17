@@ -332,6 +332,59 @@ function ventasDelDia(ventas, fecha) {
   }
 }
 
+/*--------------------------------*/
+
+
+function primeraVenta(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return null
+  return ventas[0]
+}
+
+function totalVendidoConContador(ventas, contador) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  let total = 0
+  for (const venta of ventas) {
+    contador.operaciones += 1
+    total += valorVenta(venta)
+  }
+  return total
+}
+
+function ventaMayorConContador(ventas, contador) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return null
+
+  let mayor = ventas[0]
+  let mayorValor = valorVenta(ventas[0])
+  contador.operaciones += 1
+
+  for (let i = 1; i < ventas.length; i++) {
+    contador.operaciones += 1
+    const actualValor = valorVenta(ventas[i])
+    contador.operaciones += 1
+    if (actualValor > mayorValor) {
+      mayorValor = actualValor
+      mayor = ventas[i]
+    }
+  }
+  return mayor
+}
+
+function totalPorCiudadConContador(ventas, contador) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return {}
+
+  const diccionario = {}
+  for (const venta of ventas) {
+    contador.operaciones += 1
+    const ciudadKey = normalizarCiudad(venta.ciudad)
+    contador.operaciones += 1
+    if (!ciudadKey) continue
+
+    diccionario[ciudadKey] = (diccionario[ciudadKey] ?? 0) + valorVenta(venta)
+  }
+  return diccionario
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -345,5 +398,9 @@ module.exports = {
   totalPorCiudad,
   unidadesPorProducto,
   topProductosPorValor,
-  ventasDelDia
+  ventasDelDia,
+  primeraVenta,
+  totalVendidoConContador,
+  ventaMayorConContador,
+  totalPorCiudadConContador
 }

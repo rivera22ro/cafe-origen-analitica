@@ -59,3 +59,14 @@
 - Prueba realizada: ejecutar `ticketPromedio(ventasDelDia(ventas, "2026-09-10").registros)`.
 - Causa: división por cero (`0 / 0`) al no validar previamente cuando `ventasValidas === 0`.
 - Corrección: retornar `0` cuando el arreglo está vacío o cuando `ventasValidas === 0`.
+
+
+
+## MiniReto 5
+
+- Predicción previa (si `n` se multiplica por 10):** `primeraVenta` se mantiene en `1` operación (`O(1)`); las funciones lineales (`totalVendido`, `ventaMayor`, `totalPorCiudad`) multiplican sus operaciones aproximadamente por `10` (`O(n)`).
+- Clasificación Big O:
+  - `primeraVenta`: `O(1)` — accede directamente al índice `0` sin recorrer el arreglo.
+  - `totalVendido`: `O(n)` — hace una pasada lineal por los `n` registros.
+  - `ventaMayor`: `O(n)` — recorre los elementos comparando el valor máximo.
+  - `totalPorCiudad`: `O(n)` — recorre una vez cada venta y acumula en un diccionario por ciudad.

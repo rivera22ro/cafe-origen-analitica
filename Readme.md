@@ -24,3 +24,4 @@ Desde la raíz del proyecto (`cafe-origen-analitica`):
 node src/explorar.js
 node src/verificar.js
 node src/reporte.js
+
