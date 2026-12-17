@@ -106,3 +106,9 @@
   - Memoria constante `O(1)` (sin contar la entrada `ventas`): `primeraVenta`, `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`, `totalCiudadUnaPasada`.
   - Memoria proporcional a los datos `O(n)` (en el peor caso): `totalPorCiudad` y `unidadesPorProducto` (crecen según cantidad de ciudades o productos distintos), `topProductosPorValor` (copia y arreglos auxiliares), `clientesRecurrentes` (arreglo `recurrentes`) y `totalCiudadCadena` (arreglos intermedios).
 - Decisión para el motor: dejar `totalCiudadUnaPasada` (o `ventasPorCiudad` con ciclo único) porque mantiene `O(n)` en tiempo pero ahorra memoria extra (`O(1)` frente a `O(n)`) en servidores con memoria limitada.
+
+
+# MiniReto 8
+
+  "¿Queda claro por qué `totalCiudadUnaPasada` conviene frente a `totalCiudadCadena` en memoria?".
+   ambas tienen complejidad temporal `O(n)`, pero `totalCiudadUnaPasada` evita crear arreglos intermedios `O(1)` de memoria extra frente a `O(n)`
