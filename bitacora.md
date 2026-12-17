@@ -19,7 +19,6 @@
 3. Clientes y productos recurrentes con distinto precio según ítem: por ejemplo, `"C01"` compra en distintas fechas y `"Prensa francesa"` (`95000`) tiene un precio unitario distinto al de los cafés (`26000`, `42000`, `45000`) o al `"Molino manual"` (`120000`).
    - Decisión: calcular el valor de cada registro siempre como `cantidad * precio` y agrupar por nombre normalizado de producto o cliente según corresponda.
 
-
   # MiniReto 2
 
 - Pseudocódigo (`for...of`):
@@ -34,3 +33,10 @@
 - Traza 2 — `ticketPromedio` (ids 1–3):
   - id 1 (`cant: 2`, `84000`): vál `1`, tot `84000` | id 2 (`cant: 1`, `26000`): vál `2`, tot `110000` | id 3 (`cant: 1`, `95000`): vál `3`, tot `205000`.
 
+# MiniReto 3
+
+- totalVendidoM / unidadesVendidasM: recorre `ventas`, transforma cada ítem a su monto o cantidad (`map`) y acumula en `0` (`reduce`); no filtra ni agrupa.
+- ventasPorCiudadM: recorre `ventas`, filtra por ciudad normalizada (`filter`), transforma a valor de venta (`map`) y acumula en `0` (`reduce`); no agrupa en diccionario.
+- totalPorCiudad: recorre `ventas`, normaliza el nombre de ciudad, transforma/suma el valor de venta y agrupa acumulando en un objeto diccionario (`reduce`).
+- unidadesPorProducto: recorre `ventas`, toma el producto, suma cantidades y agrupa acumulando por producto en un objeto (`reduce`).
+- topProductosPorValor: copia `ventas` sin mutar el original, acumula valor por producto, convierte con `Object.entries`, ordena de mayor a menor (`sort`) y recorta los primeros `k` (`slice`).
