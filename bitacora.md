@@ -132,3 +132,9 @@
     10.000	    431.033 ms	        1.992 ms	         0.816 ms
     100.000	    55.466 s	        15.77 ms	         17.335 ms
 
+
+# MiniReto 10
+
+- `comboRegalo`: la fuerza bruta revisa todos los pares (`O(n²)`). Con `Map` recorre el catálogo una vez (`O(n)` en tiempo y `O(n)` en espacio extra): calcula `complemento = valor - item.precio`, revisa en `O(1)` si ya vio ese precio y guarda el actual si no estaba. Para `87000` devuelve `Origen Huila 500 g` (`42000`) y `Origen Sierra 500 g` (`45000`); si no hay pareja exacta, devuelve `null`.
+- `productoEstrellaPorCiudad`: agrupa frecuencias por ciudad y producto usando `Map` (`O(n)`). Regla de desempate: en caso de empate en cantidad de apariciones, gana el producto que apareció primero con ese conteo (`apariciones > maxApariciones`).
+- `primerClienteUnico`: primer recorrido con `Map` para contar compras por cliente y segundo recorrido sobre `ventas` para devolver el primero cuya frecuencia sea `1` (`"C04"` con los datos del Día 1), o `null` si está vacío o no hay clientes únicos (`O(n)` en tiempo).

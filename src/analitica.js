@@ -478,6 +478,100 @@ function comprasPorCliente(ventas) {
   return recurrentes
 }
 
+/*--------------------------------*/
+
+function comboRegaloBruta(catalogo, valor) {
+  if (!Array.isArray(catalogo) || catalogo.length < 2) return null
+
+  const objetivo = Number(valor)
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === objetivo) {
+        return [catalogo[i], catalogo[j]]
+      }
+    }
+  }
+
+  return null
+}
+
+function comboRegalo(catalogo, valor) {
+  if (!Array.isArray(catalogo) || catalogo.length < 2) return null
+
+  const objetivo = Number(valor)
+  const vistosPorPrecio = new Map()
+
+  for (const item of catalogo) {
+    const complemento = objetivo - item.precio
+    if (vistosPorPrecio.has(complemento)) {
+      return [vistosPorPrecio.get(complemento), item]
+    }
+    if (!vistosPorPrecio.has(item.precio)) {
+      vistosPorPrecio.set(item.precio, item)
+    }
+  }
+
+  return null
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return {}
+
+  const conteoPorCiudad = new Map()
+
+  for (const venta of ventas) {
+    const ciudad = normalizarCiudad(venta.ciudad)
+    const producto = String(venta.producto ?? "").trim()
+    if (!ciudad || !producto) continue
+
+    if (!conteoPorCiudad.has(ciudad)) {
+      conteoPorCiudad.set(ciudad, new Map())
+    }
+
+    const productosCiudad = conteoPorCiudad.get(ciudad)
+    productosCiudad.set(producto, (productosCiudad.get(producto) ?? 0) + 1)
+  }
+
+  const resultado = {}
+
+  for (const [ciudad, productosCiudad] of conteoPorCiudad.entries()) {
+    let mejorProducto = null
+    let maxApariciones = 0
+
+    for (const [producto, apariciones] of productosCiudad.entries()) {
+      if (apariciones > maxApariciones) {
+        maxApariciones = apariciones
+        mejorProducto = producto
+      }
+    }
+
+    resultado[ciudad] = mejorProducto
+  }
+
+  return resultado
+}
+
+function primerClienteUnico(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return null
+
+  const frecuencias = new Map()
+
+  for (const venta of ventas) {
+    const cliente = String(venta.cliente ?? "").trim()
+    if (!cliente) continue
+    frecuencias.set(cliente, (frecuencias.get(cliente) ?? 0) + 1)
+  }
+
+  for (const venta of ventas) {
+    const cliente = String(venta.cliente ?? "").trim()
+    if (cliente && frecuencias.get(cliente) === 1) {
+      return cliente
+    }
+  }
+
+  return null
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -500,5 +594,9 @@ module.exports = {
   totalCiudadCadena,
   totalCiudadUnaPasada,
   clientesRecurrentesSet,
-  comprasPorCliente
+  comprasPorCliente,
+  comboRegaloBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 }
