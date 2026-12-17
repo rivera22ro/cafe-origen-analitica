@@ -572,6 +572,83 @@ function primerClienteUnico(ventas) {
   return null
 }
 
+/*--------------------------------*/
+
+function mejorSemanaBruta(dias, k) {
+  if (!Array.isArray(dias) || dias.length === 0 || k <= 0 || k > dias.length) {
+    return null
+  }
+
+  let mejorTotal = -Infinity
+  let mejorDiaInicio = 0
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let suma = 0
+    for (let j = i; j < i + k; j++) {
+      suma += dias[j]
+    }
+    if (suma > mejorTotal) {
+      mejorTotal = suma
+      mejorDiaInicio = i
+    }
+  }
+
+  return { total: mejorTotal, diaInicio: mejorDiaInicio }
+}
+
+function mejorSemana(dias, k) {
+  if (!Array.isArray(dias) || dias.length === 0 || k <= 0 || k > dias.length) {
+    return null
+  }
+
+  let sumaActual = 0
+  for (let i = 0; i < k; i++) {
+    sumaActual += dias[i]
+  }
+
+  let mejorTotal = sumaActual
+  let mejorDiaInicio = 0
+
+  for (let i = k; i < dias.length; i++) {
+    sumaActual += dias[i] - dias[i - k]
+    const inicioActual = i - k + 1
+    if (sumaActual > mejorTotal) {
+      mejorTotal = sumaActual
+      mejorDiaInicio = inicioActual
+    }
+  }
+
+  return { total: mejorTotal, diaInicio: mejorDiaInicio }
+}
+
+function parMasCercano(precios, presupuesto) {
+  if (!Array.isArray(precios) || precios.length < 2) return null
+
+  const limite = Number(presupuesto)
+  if (!Number.isFinite(limite)) return null
+
+  const ordenados = [...precios].sort((a, b) => a - b)
+  let izq = 0
+  let der = ordenados.length - 1
+  let mejorSuma = -Infinity
+  let mejorPar = null
+
+  while (izq < der) {
+    const suma = ordenados[izq] + ordenados[der]
+    if (suma <= limite) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma
+        mejorPar = [ordenados[izq], ordenados[der]]
+      }
+      izq += 1
+    } else {
+      der -= 1
+    }
+  }
+
+  return mejorPar
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -598,5 +675,8 @@ module.exports = {
   comboRegaloBruta,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano
 }

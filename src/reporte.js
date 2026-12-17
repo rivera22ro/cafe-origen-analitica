@@ -1,65 +1,63 @@
 const { ventas } = require("./datos")
+const { generarVentas } = require("./generador")
+const { catalogo } = require("./catalogo")
 const {
   totalVendido,
   unidadesVendidas,
   ventaMayor,
   ticketPromedio,
   totalPorCiudad,
-  unidadesPorProducto,
   topProductosPorValor,
-  ventasDelDia
+  clientesRecurrentesSet,
+  productoEstrellaPorCiudad,
+  comboRegalo,
+  primerClienteUnico,
+  mejorSemana
 } = require("./analitica")
 
-function formatoCOP(valor) {
-  return `$${Number(valor).toLocaleString("es-CO")}`
-}
-function imprimirResumenDia(resumen) {
-  if (resumen.registros.length === 0) {
-    console.log(`  Fecha ${resumen.fecha}: Sin ventas registradas (${formatoCOP(0)})`)
-    return
-  }
-  console.log(
-    `  Fecha ${resumen.fecha}: ${resumen.registros.length} registro(s) | ` +
-    `Unidades: ${resumen.unidades} | Total: ${formatoCOP(resumen.total)} | ` +
-    `Ticket promedio: ${formatoCOP(Math.round(resumen.ticketPromedio))}`
-  )
-}
-const mayor = ventaMayor(ventas)
-console.log("=== REPORTE CAFÉ ORIGEN v0.1 ===")
-console.log("")
+function ejecutarReporte(cantidadVentas) {
+  const inicioTotal = performance.now()
+  const listaVentas = cantidadVentas ? generarVentas(cantidadVentas) : ventas
+  const origenDatos = cantidadVentas ? `Generadas (${cantidadVentas})` : "Datos reales (Día 1)"
 
-console.log("1. RESUMEN GENERAL")
-console.log(`  Total vendido:    ${formatoCOP(totalVendido(ventas))}`)
-console.log(`  Unidades vendidas: ${unidadesVendidas(ventas)}`)
-console.log(`  Ticket promedio:  ${formatoCOP(Math.round(ticketPromedio(ventas)))}`)
-if (mayor) {
-  console.log(
-    `  Venta mayor:      ${mayor.producto} (${mayor.ciudad}) - ${formatoCOP(mayor.cantidad * mayor.precio)}`
-  )
+  const ventasDiariasSeptiembre = [
+    320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+    480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+    710, 380, 360, 440, 500, 590, 650, 720, 400, 370
+  ]
+
+  const total = totalVendido(listaVentas)
+  const unidades = unidadesVendidas(listaVentas)
+  const mayor = ventaMayor(listaVentas)
+  const promedio = ticketPromedio(listaVentas)
+  const porCiudad = totalPorCiudad(listaVentas)
+  const topProductos = topProductosPorValor(listaVentas, 3)
+  const recurrentes = clientesRecurrentesSet(listaVentas)
+  const estrellaCiudad = productoEstrellaPorCiudad(listaVentas)
+  const combo87k = comboRegalo(catalogo, 87000)
+  const clienteCupon = primerClienteUnico(listaVentas)
+  const rachaSeptiembre = mejorSemana(ventasDiariasSeptiembre, 7)
+
+  const finTotal = performance.now()
+  const duracionMs = (finTotal - inicioTotal).toFixed(2)
+
+  console.log("=== REPORTE CAFÉ ORIGEN v1.0 ===")
+  console.log("Origen de datos:", origenDatos)
+  console.log("Total vendido:", total)
+  console.log("Unidades vendidas:", unidades)
+  console.log("Venta mayor:", mayor)
+  console.log("Ticket promedio:", promedio)
+  console.log("Total por ciudad:", porCiudad)
+  console.log("Top 3 productos por valor:", topProductos)
+  console.log("Clientes recurrentes:", recurrentes)
+  console.log("Producto estrella por ciudad:", estrellaCiudad)
+  console.log("Combo de regalo ($87.000):", combo87k)
+  console.log("Cliente para cupón (único):", clienteCupon)
+  console.log("Mejor semana (7 días):", rachaSeptiembre)
+  console.log(`Tiempo total del reporte: ${duracionMs} ms`)
 }
-console.log("")
 
-console.log("2. VENTAS POR CIUDAD")
-const porCiudad = totalPorCiudad(ventas)
-for (const [ciudad, monto] of Object.entries(porCiudad)) {
-  console.log(`  ${ciudad.padEnd(12)} ${formatoCOP(monto)}`)
-}
-console.log("")
+const argCantidad = process.argv[2] ? Number(process.argv[2]) : null
+ejecutarReporte(argCantidad)
 
-console.log("3. UNIDADES POR PRODUCTO")
-const porProducto = unidadesPorProducto(ventas)
-for (const [producto, unidades] of Object.entries(porProducto)) {
-  console.log(`  ${producto.padEnd(22)} ${unidades} und.`)
-}
-console.log("")
 
-console.log("4. TOP 3 DE PRODUCTOS POR VALOR")
-const top3 = topProductosPorValor(ventas, 3)
-top3.forEach((item, index) => {
-  console.log(`  ${index + 1}. ${item.producto.padEnd(22)} ${formatoCOP(item.valorTotal)}`)
-})
-console.log("")
-
-console.log("CONSULTA POR DÍA")
-imprimirResumenDia(ventasDelDia(ventas, "2026-09-01"))
-imprimirResumenDia(ventasDelDia(ventas, "2026-09-10"))

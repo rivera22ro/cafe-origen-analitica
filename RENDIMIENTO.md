@@ -40,3 +40,16 @@ clientesRecurrentes  la de mayor riesgo:
 - ¿Qué guardar para no repetir? Llevar un registro o diccionario de cuántas veces aparece cada cliente en un solo recorrido y pasarlo a recurrentes solo cuando llegue a 2 apariciones. Así no hay que comparar todo contra todo ni buscar repetidos una y otra vez.
 
 
+
+## Mediciones y comparación v0.1 vs v1.0
+
+| Escenario / Volumen | Reporte v0.1 | Reporte v1.0 | Tiempo v1.0 | ¿Qué cambió? |
+| Datos reales (Día 1) | Base inicial | Optimizado | 0.49 ms | Responde al instante con todas las secciones 
+| `10.000` ventas | 431.033 ms | Optimizado | 16.52 ms | Ya no repite comparaciones innecesarias 
+| `100.000` ventas | 55.466 s | Optimizado | 96.78 ms | Corre en menos de un segundo 
+
+# Cómo se mejoró el rendimiento en v1.0
+- Clientes recurrentes y conteos: en vez de revisar una y otra vez toda la lista por cada cliente o producto, se guarda lo ya visto o contado para consultarlo directo y de una sola pasada.
+- Combos de regalo y primer cliente único: se revisa la información en uno o dos recorridos ordenados, en vez de cruzar todos los elementos entre sí.
+- Mejor semana de ventas: en vez de sumar los 7 días desde cero cada vez que se avanza un día, se aprovecha la suma anterior sumando el día nuevo que entra y restando el día viejo que sale.
+- Presupuesto cercano: primero se ordenan los precios de menor a mayor y luego se van acercando dos marcas desde los extremos para hallar la mejor pareja sin pasarse del presupuesto.

@@ -3,13 +3,13 @@
 # MiniReto 1: Diccionario de datos y casos borde
 
 # Diccionario de datos
-- id(`number`): identificador numérico único de cada transacción en la muestra.
-- echa (`string`): fecha del registro en formato ISO (`YYYY-MM-DD`).
-- cliente (`string`): código identificador del comprador (ej. `"C01"`).
-- producto (`string`): nombre y presentación del café o accesorio vendido.
-- ciudad(`string`): ciudad donde se registra la venta.
-- cantidad (`number`): número de unidades involucradas en el registro.
-- gitprecio (`number`): precio unitario en pesos colombianos (COP).
+- id number: identificador numérico único de cada transacción en la muestra.
+- fecha string: fecha del registro en formato ISO YYYY-MM-DD.
+- cliente string: código identificador del comprador ej"C01".
+- producto string: nombre y presentación del café o accesorio vendido.
+- ciudad string: ciudad donde se registra la venta.
+- cantidad number: número de unidades involucradas en el registro.
+- precio number: precio unitario en pesos colombianos (COP).
 
 # Casos borde detectados
 1. Inconsistencia de capitalización en `ciudad` (registro 5):** aparece `"medellín"` en minúscula mientras los demás registros usan `"Medellín"`.
@@ -138,3 +138,156 @@
 - `comboRegalo`: la fuerza bruta revisa todos los pares (`O(n²)`). Con `Map` recorre el catálogo una vez (`O(n)` en tiempo y `O(n)` en espacio extra): calcula `complemento = valor - item.precio`, revisa en `O(1)` si ya vio ese precio y guarda el actual si no estaba. Para `87000` devuelve `Origen Huila 500 g` (`42000`) y `Origen Sierra 500 g` (`45000`); si no hay pareja exacta, devuelve `null`.
 - `productoEstrellaPorCiudad`: agrupa frecuencias por ciudad y producto usando `Map` (`O(n)`). Regla de desempate: en caso de empate en cantidad de apariciones, gana el producto que apareció primero con ese conteo (`apariciones > maxApariciones`).
 - `primerClienteUnico`: primer recorrido con `Map` para contar compras por cliente y segundo recorrido sobre `ventas` para devolver el primero cuya frecuencia sea `1` (`"C04"` con los datos del Día 1), o `null` si está vacío o no hay clientes únicos (`O(n)` en tiempo).
+
+# MiniReto 11
+
+- Tres primeras ventanas de `ventasDiarias` (`k = 7`, en miles):
+  - Ventana 0 (`[320, 410, 280, 390, 510, 620, 700]`): total = `3230`
+  - Ventana 1 (`[410, 280, 390, 510, 620, 700, 300]`): total = `3210` (`3230 + 300 - 320`)
+  - Ventana 2 (`[280, 390, 510, 620, 700, 300, 290]`): total = `3090` (`3210 + 290 - 410`)
+- # Resultados de prueba:
+  - Septiembre bruta (k=7): { total: 3670, diaInicio: 23 }
+Septiembre ventana (k=7): { total: 3670, diaInicio: 23 }
+mejorSemanaBruta 100k: 1.222ms
+mejorSemana ventana 100k: 0.516ms
+100k coinciden: `true`
+Presupuesto 100.000: ` [ 18000, 79000 ] `
+Presupuesto 140.000: ` [ 45000, 95000 ] `
+Presupuesto 40.000: null
+
+- mejorSemanaBruta: suma cada bloque de k días desde cero; tarda más si crecen los días o el tamaño de la semana, pero usa muy poca memoria extra.
+
+- mejorSemana: calcula la primera semana y luego solo suma el día que entra y resta el que sale; es rápida en un solo recorrido y usa memoria mínima extra.
+
+- parMasCercano: primero ordena los precios de menor a mayor (lo que toma algo más de tiempo y usa memoria extra al copiar la lista) y luego busca la     mejor pareja moviendo dos marcas desde los extremos.
+
+
+## MiniReto 12 — Lanzamiento v1.0 y validación final
+
+- **Prueba 1 — Reporte v1.0 con datos reales (Día 1) (`node src/reporte.js`):**
+Total vendido: 985000
+Unidades vendidas: 21
+Venta mayor: {
+  id: 10,
+  fecha: '2026-09-05',
+  cliente: 'C07',
+  producto: 'Origen Huila 500 g',
+  ciudad: 'Pereira',
+  cantidad: 4,
+  precio: 42000
+}
+Ticket promedio: 89545.45454545454
+Total por ciudad: { 'Medellín': 356000, 'Bogotá': 276000, Cali: 185000, Pereira: 168000 }
+Top 3 productos por valor: [
+  { producto: 'Origen Huila 500 g', valorTotal: 294000 },
+  { producto: 'Origen Sierra 500 g', valorTotal: 225000 },
+  { producto: 'Prensa francesa', valorTotal: 190000 }
+]
+Clientes recurrentes: [ 'C01', 'C02', 'C03' ]
+Producto estrella por ciudad: {
+  'Medellín': 'Origen Huila 500 g',
+  'Bogotá': 'Origen Nariño 250 g',
+  Cali: 'Prensa francesa',
+  Pereira: 'Origen Huila 500 g'
+}
+Combo de regalo ($87.000): [
+  { producto: 'Origen Huila 500 g', precio: 42000 },
+  { producto: 'Origen Sierra 500 g', precio: 45000 }
+]
+Cliente para cupón (único): C04
+Mejor semana (7 días): { total: 3670, diaInicio: 23 }
+Tiempo total del reporte: 0.56 ms
+
+- **Prueba 2 — Reporte v1.0 con 10.000 ventas generadas (`node src/reporte.js 10000`):**
+  - Total por ciudad: {
+  Pereira: 481037000,
+  Cali: 493848000,
+  'Bogotá': 487652000,
+  'Medellín': 511199000
+}
+Top 3 productos por valor: [
+  { producto: 'Molino manual', valorTotal: 740280000 },
+  { producto: 'Prensa francesa', valorTotal: 559455000 },
+  { producto: 'Origen Sierra 500 g', valorTotal: 274095000 }
+]
+Clientes recurrentes: [
+  'C1886', 'C1734', 'C2774', 'C61',   'C1968', 'C2156', 'C3135',
+  'C2043', 'C2733', 'C409',  'C1528', 'C482',  'C414',  'C3271',
+  'C2782', 'C3223', 'C2280', 'C1834', 'C2778', 'C1953', 'C2175',
+  'C214',  'C1095', 'C1910', 'C1123', 'C2715', 'C1014', 'C971',
+  'C2295', 'C1912', 'C3217', 'C63',   'C1168', 'C3257', 'C1825',
+  'C3331', 'C2188', 'C1460', 'C3191', 'C803',  'C06',   'C545',
+  'C2086', 'C769',  'C2228', 'C2659', 'C1854', 'C2809', 'C3240',
+  'C2779', 'C1777', 'C494',  'C2005', 'C820',  'C1075', 'C904',
+  'C1737', 'C2693', 'C257',  'C1541', 'C3105', 'C2271', 'C2145',
+  'C2899', 'C588',  'C1555', 'C621',  'C05',   'C2590', 'C1457',
+  'C547',  'C3108', 'C1162', 'C14',   'C1865', 'C955',  'C184',
+  'C2044', 'C3233', 'C880',  'C1238', 'C1132', 'C3201', 'C239',
+  'C1873', 'C2190', 'C281',  'C1329', 'C1868', 'C120',  'C2902',
+  'C2831', 'C376',  'C1252', 'C1083', 'C3085', 'C335',  'C3161',
+  'C3182', 'C3090',
+  ... 2576 more items
+]
+Producto estrella por ciudad: {
+  Pereira: 'Molino manual',
+  Cali: 'Origen Sierra 500 g',
+  'Bogotá': 'Prensa francesa',
+  'Medellín': 'Molino manual'
+}
+Combo de regalo ($87.000): [
+  { producto: 'Origen Huila 500 g', precio: 42000 },
+  { producto: 'Origen Sierra 500 g', precio: 45000 }
+]
+Cliente para cupón (único): C98
+Mejor semana (7 días): { total: 3670, diaInicio: 23 }
+Tiempo total del reporte: 16.47 ms
+
+
+    ** Prueba 3 — Reporte v1.0 con 100.000 ventas generadas (`node src/reporte.js 100000`):**
+
+'Medellín': 4902496000,
+  'Bogotá': 4915830000,
+  Cali: 4887420000
+}
+Top 3 productos por valor: [
+  { producto: 'Molino manual', valorTotal: 7172640000 },
+  { producto: 'Prensa francesa', valorTotal: 5708455000 },
+  { producto: 'Origen Sierra 500 g', valorTotal: 2710305000 }
+]
+Clientes recurrentes: [
+  'C18332', 'C404',   'C2084',  'C31481', 'C8252',  'C28497',
+  'C8375',  'C16920', 'C1052',  'C31134', 'C17217', 'C7449',
+  'C18227', 'C6583',  'C18521', 'C18937', 'C11623', 'C1978',
+  'C26023', 'C31905', 'C7109',  'C16050', 'C10884', 'C19827',
+  'C4233',  'C5874',  'C16928', 'C10878', 'C5817',  'C9894',
+  'C1244',  'C13673', 'C13089', 'C8431',  'C12612', 'C21162',
+  'C27297', 'C23465', 'C470',   'C27085', 'C32872', 'C22361',
+  'C27432', 'C19596', 'C19834', 'C20637', 'C31648', 'C7405',
+  'C20391', 'C19471', 'C5460',  'C3613',  'C15120', 'C10603',
+  'C2646',  'C14721', 'C10743', 'C27401', 'C31002', 'C11952',
+  'C15354', 'C31277', 'C7100',  'C12838', 'C32149', 'C4252',
+  'C5541',  'C12150', 'C21734', 'C2147',  'C6156',  'C33111',
+  'C33278', 'C29890', 'C8664',  'C19412', 'C1388',  'C18688',
+  'C23950', 'C8359',  'C21566', 'C24481', 'C9495',  'C331',
+  'C14370', 'C30878', 'C5097',  'C20481', 'C21269', 'C20493',
+  'C1024',  'C29359', 'C23906', 'C20881', 'C8424',  'C6803',
+  'C30057', 'C23815', 'C19249', 'C4536',
+  ... 26553 more items
+]
+Producto estrella por ciudad: {
+  Pereira: 'Molino manual',
+  'Medellín': 'Origen Huila 500 g',
+  'Bogotá': 'Molino manual',
+  Cali: 'Origen Sierra 500 g'
+}
+Combo de regalo ($87.000): [
+  { producto: 'Origen Huila 500 g', precio: 42000 },
+  { producto: 'Origen Sierra 500 g', precio: 45000 }
+]
+Cliente para cupón (único): C1235
+Mejor semana (7 días): { total: 3670, diaInicio: 23 }
+Tiempo total del reporte: 96.78 ms
+
+- # Resumen de la semana y optimizaciones
+  - Se completó el motor de analítica de Café Origen hasta la versión `v1.0` integrando métricas base, análisis por ciudad/producto y ejecución por línea de comandos con `process.argv`.
+  - Se eliminaron cuellos de botella cuadráticos en recorridos clave usando `Set` y `Map`, se aplicó ventana deslizante para rachas consecutivas y ordenamiento con dos punteros para presupuestos.
