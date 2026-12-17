@@ -93,3 +93,16 @@
 - Estimación para `100.000` y `1.000.000`: tomando como base tu medición en `n = 16.000` (y aplicando el factor `(n_objetivo / 16000)²`): para `100.000` el factor es `(100000 / 16000)² ≈ 39.06x` el tiempo de `16.000`; para `1.000.000` el factor es `(1000000 / 16000)² = 3.906.25x` el tiempo de `16.000`. (Si `100.000` supera los 2 minutos según tu cálculo, no lo ejecutes y deja la estimación).
 - Costo oculto de `recurrentes.includes(...)`: cada vez que encuentra una coincidencia, `includes` recorre desde el inicio el arreglo `recurrentes`, sumando trabajo extra dentro del ciclo anidado (en el peor caso `O(n)` adicional por coincidencia).
 - Conclusión: cuando el historial de ventas es pequeño el reporte responde rápido, pero a medida que el negocio acumula miles o cientos de miles de ventas, revisar cada compra contra todas las demás hace que el trabajo se dispare mucho más rápido que la cantidad de ventas y el reporte se vuelva lento.
+
+
+## MiniReto 7
+
+- Comparación en `10.000` ventas: `totalCiudadCadena` y `totalCiudadUnaPasada` devuelven exactamente el mismo total.
+- Recorridos y arreglos intermedios:
+  - `totalCiudadCadena`: hace 4 pasadas (`map`, `filter`, `map`, `reduce`) y crea arreglos intermedios en los primeros tres pasos. Tiempo: `O(n)`. Espacio adicional: `O(n)` (por los arreglos intermedios).
+  - `totalCiudadUnaPasada`: hace 1 solo recorrido (`for-of`) y crea 0 arreglos intermedios. Tiempo: `O(n)`. Espacio adicional: `O(1)`.
+- Por qué `O(4n)` se simplifica a `O(n)`: en notación Big O se eliminan los factores constantes (`4`) porque al crecer `n` el crecimiento sigue siendo proporcional a `n`.
+- Complejidad espacial del motor:
+  - Memoria constante `O(1)` (sin contar la entrada `ventas`): `primeraVenta`, `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`, `totalCiudadUnaPasada`.
+  - Memoria proporcional a los datos `O(n)` (en el peor caso): `totalPorCiudad` y `unidadesPorProducto` (crecen según cantidad de ciudades o productos distintos), `topProductosPorValor` (copia y arreglos auxiliares), `clientesRecurrentes` (arreglo `recurrentes`) y `totalCiudadCadena` (arreglos intermedios).
+- Decisión para el motor: dejar `totalCiudadUnaPasada` (o `ventasPorCiudad` con ciclo único) porque mantiene `O(n)` en tiempo pero ahorra memoria extra (`O(1)` frente a `O(n)`) en servidores con memoria limitada.

@@ -402,6 +402,37 @@ function clientesRecurrentes(ventas) {
 
   return recurrentes
 }
+/*--------------------------------*/
+
+function totalCiudadCadena(ventas, ciudad) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  const ciudadBuscada = normalizarTexto(ciudad)
+
+  return ventas
+    .map((venta) => ({
+      ...venta,
+      ciudadNormalizada: normalizarTexto(venta.ciudad)
+    }))
+    .filter((item) => item.ciudadNormalizada === ciudadBuscada)
+    .map((item) => valorVenta(item))
+    .reduce((acumulado, monto) => acumulado + monto, 0)
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return 0
+
+  const ciudadBuscada = normalizarTexto(ciudad)
+  let total = 0
+
+  for (const venta of ventas) {
+    if (normalizarTexto(venta.ciudad) === ciudadBuscada) {
+      total += valorVenta(venta)
+    }
+  }
+
+  return total
+}
 
 module.exports = {
   valorVenta,
@@ -421,5 +452,7 @@ module.exports = {
   totalVendidoConContador,
   ventaMayorConContador,
   totalPorCiudadConContador,
-  clientesRecurrentes
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada
 }
